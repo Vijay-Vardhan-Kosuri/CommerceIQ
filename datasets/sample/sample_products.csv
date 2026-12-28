@@ -1,0 +1,6 @@
+sku,name,category,brand,unit_cost,unit_price,reorder_point,stock
+SKU-2001,Ergonomic Mesh Office Chair,Furniture,NordicHome,110.00,299.00,10,35
+SKU-2002,Standing Desk Converter,Furniture,NordicHome,65.00,179.00,12,24
+SKU-2003,USB-C GaN 100W Charger,Electronics,ApexTech,19.00,59.00,25,90
+SKU-2004,Insulated Titanium Flask,Fitness,PulseFit,14.00,45.00,30,110
+SKU-2005,Canvas Weekender Bag,Accessories,CraftGoods,32.00,95.00,15,40
