@@ -259,10 +259,14 @@ class DataImportJobViewSet(viewsets.ReadOnlyModelViewSet):
     @transaction.atomic
     def rollback(self, request, pk=None):
         if not request.user.is_super_admin and not request.user.has_perm_code("datasets:manage"):
-            return Response({"detail": "Missing permission: datasets:manage"}, status=status.HTTP_403_FORBIDDEN)
+            return Response(
+                {"detail": "Missing permission: datasets:manage"}, status=status.HTTP_403_FORBIDDEN
+            )
         job = self.get_object()
         if job.status != DataImportJob.Status.COMPLETED:
-            return Response({"detail": "Only completed jobs can be rolled back."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Only completed jobs can be rolled back."}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         ids = job.created_ids_json or []
         if job.entity_type == "products" and ids:

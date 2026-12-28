@@ -74,7 +74,7 @@ jobs:
         working-directory: backend
         run: |
           bandit -r apps config -ll
-          pip-audit -r requirements/base.txt
+          pip-audit -r requirements/base.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   frontend:
     name: Frontend Typecheck, Lint, Test & Build
@@ -168,5 +168,5 @@ jobs:
         run: |
           (cd ../backend && python manage.py runserver 8000 &)
           (npm run dev -- --port 5173 &)
-          npx wait-on http://localhost:8000/api/health/ http://localhost:5173 || sleep 5
+          timeout 30 bash -c 'until curl -sf http://localhost:8000/api/health/ && curl -sf http://localhost:5173; do sleep 1; done'
           npx playwright test

@@ -22,7 +22,9 @@ class SegmentationSummaryView(APIView):
 
     def get(self, request):
         business = request.user.business
-        assignments = CustomerSegmentAssignment.objects.filter(business=business).select_related("segment", "customer")
+        assignments = CustomerSegmentAssignment.objects.filter(business=business).select_related(
+            "segment", "customer"
+        )
         dist = list(
             assignments.values("segment__id", "segment__name", "segment__code")
             .annotate(
@@ -150,16 +152,22 @@ class SegmentationExportView(APIView):
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="rfm_segments.csv"'
         writer = csv.writer(response)
-        writer.writerow(["Customer ID", "Name", "Email", "Segment", "Recency Days", "Frequency", "Monetary", "RFM Score"])
-        for a in CustomerSegmentAssignment.objects.filter(business=business).select_related("customer", "segment"):
-            writer.writerow([
-                a.customer_id,
-                a.customer.full_name,
-                a.customer.email,
-                a.segment.name,
-                a.recency_days,
-                a.frequency_count,
-                str(a.monetary_value),
-                a.rfm_score,
-            ])
+        writer.writerow(
+            ["Customer ID", "Name", "Email", "Segment", "Recency Days", "Frequency", "Monetary", "RFM Score"]
+        )
+        for a in CustomerSegmentAssignment.objects.filter(business=business).select_related(
+            "customer", "segment"
+        ):
+            writer.writerow(
+                [
+                    a.customer_id,
+                    a.customer.full_name,
+                    a.customer.email,
+                    a.segment.name,
+                    a.recency_days,
+                    a.frequency_count,
+                    str(a.monetary_value),
+                    a.rfm_score,
+                ]
+            )
         return response

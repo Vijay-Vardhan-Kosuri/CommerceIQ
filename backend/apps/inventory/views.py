@@ -91,7 +91,9 @@ class InventoryAnalyticsView(APIView):
             .annotate(units=Coalesce(Sum("quantity"), 0))
         }
 
-        inventories = Inventory.objects.filter(business=business).select_related("product", "product__supplier")
+        inventories = Inventory.objects.filter(business=business).select_related(
+            "product", "product__supplier"
+        )
         items = []
         low_stock_alerts = []
         out_of_stock = []

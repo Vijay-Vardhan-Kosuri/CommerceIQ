@@ -25,9 +25,7 @@ def parse_date_range(request) -> tuple[date, date]:
         end_date = today
     try:
         start_date = (
-            datetime.strptime(start_str, "%Y-%m-%d").date()
-            if start_str
-            else end_date - timedelta(days=90)
+            datetime.strptime(start_str, "%Y-%m-%d").date() if start_str else end_date - timedelta(days=90)
         )
     except ValueError:
         start_date = end_date - timedelta(days=90)
@@ -129,7 +127,9 @@ class SalesOverviewView(APIView):
         prev_count = prev_orders.count()
 
         revenue_growth_pct = round(((net_sales - prev_net) / prev_net * 100), 2) if prev_net > 0 else 0.0
-        order_growth_pct = round(((order_count - prev_count) / prev_count * 100), 2) if prev_count > 0 else 0.0
+        order_growth_pct = (
+            round(((order_count - prev_count) / prev_count * 100), 2) if prev_count > 0 else 0.0
+        )
 
         trunc = get_trunc_func(granularity)
         series_qs = (
@@ -200,19 +200,23 @@ class SalesExportView(APIView):
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="sales_report.csv"'
         writer = csv.writer(response)
-        writer.writerow(["Order Number", "Date", "Customer", "Region", "Channel", "Status", "Gross", "Discount", "Net"])
+        writer.writerow(
+            ["Order Number", "Date", "Customer", "Region", "Channel", "Status", "Gross", "Discount", "Net"]
+        )
         for o in orders.iterator():
-            writer.writerow([
-                o.order_number,
-                o.order_date.strftime("%Y-%m-%d %H:%M"),
-                o.customer.full_name,
-                o.region,
-                o.channel,
-                o.status,
-                str(o.gross_amount),
-                str(o.discount_amount),
-                str(o.net_amount),
-            ])
+            writer.writerow(
+                [
+                    o.order_number,
+                    o.order_date.strftime("%Y-%m-%d %H:%M"),
+                    o.customer.full_name,
+                    o.region,
+                    o.channel,
+                    o.status,
+                    str(o.gross_amount),
+                    str(o.discount_amount),
+                    str(o.net_amount),
+                ]
+            )
         log_audit_event(
             business=business,
             actor=request.user,

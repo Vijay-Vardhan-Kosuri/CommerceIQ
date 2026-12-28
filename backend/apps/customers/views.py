@@ -69,7 +69,13 @@ class CustomerAnalyticsView(APIView):
 
         orders_qs = Order.objects.filter(business=business).exclude(status="cancelled")
         customer_stats = list(
-            orders_qs.values("customer_id", "customer__full_name", "customer__email", "customer__region", "customer__acquired_at")
+            orders_qs.values(
+                "customer_id",
+                "customer__full_name",
+                "customer__email",
+                "customer__region",
+                "customer__acquired_at",
+            )
             .annotate(
                 order_count=Count("id"),
                 total_spent=Coalesce(Sum("net_amount"), Decimal("0.00")),
@@ -106,10 +112,20 @@ class CustomerAnalyticsView(APIView):
                     cohort_buckets[cohort_key]["retained"] += 1
 
         active_buying_customers = len(customer_stats)
-        avg_purchase_frequency = round(total_orders / active_buying_customers, 2) if active_buying_customers else 0.0
-        avg_customer_spending = round(total_revenue / active_buying_customers, 2) if active_buying_customers else 0.0
-        retention_rate = round((returning_customers / active_buying_customers * 100), 2) if active_buying_customers else 0.0
-        churn_rate = round((churned_customers / active_buying_customers * 100), 2) if active_buying_customers else 0.0
+        avg_purchase_frequency = (
+            round(total_orders / active_buying_customers, 2) if active_buying_customers else 0.0
+        )
+        avg_customer_spending = (
+            round(total_revenue / active_buying_customers, 2) if active_buying_customers else 0.0
+        )
+        retention_rate = (
+            round((returning_customers / active_buying_customers * 100), 2)
+            if active_buying_customers
+            else 0.0
+        )
+        churn_rate = (
+            round((churned_customers / active_buying_customers * 100), 2) if active_buying_customers else 0.0
+        )
         avg_clv = round(avg_customer_spending * max(avg_purchase_frequency, 1.0), 2)
 
         geo_distribution = list(
@@ -123,7 +139,9 @@ class CustomerAnalyticsView(APIView):
                 "cohort": k,
                 "acquired": v["acquired"],
                 "retained": v["retained"],
-                "retention_rate_pct": round((v["retained"] / v["acquired"] * 100) if v["acquired"] else 0.0, 2),
+                "retention_rate_pct": round(
+                    (v["retained"] / v["acquired"] * 100) if v["acquired"] else 0.0, 2
+                ),
             }
             for k, v in sorted(cohort_buckets.items())
         ]
@@ -142,6 +160,7 @@ class CustomerAnalyticsView(APIView):
         ]
 
         from rest_framework.response import Response
+
         return Response(
             {
                 "summary": {
@@ -172,7 +191,18 @@ class CustomerExportView(APIView):
         writer = csv.writer(response)
         writer.writerow(["ID", "Email", "Full Name", "Country", "Region", "City", "Acquired At", "Active"])
         for c in Customer.objects.filter(business=business).iterator():
-            writer.writerow([c.id, c.email, c.full_name, c.country, c.region, c.city, c.acquired_at.isoformat(), c.is_active])
+            writer.writerow(
+                [
+                    c.id,
+                    c.email,
+                    c.full_name,
+                    c.country,
+                    c.region,
+                    c.city,
+                    c.acquired_at.isoformat(),
+                    c.is_active,
+                ]
+            )
 
         log_audit_event(
             business=business,

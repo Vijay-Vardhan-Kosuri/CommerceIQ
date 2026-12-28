@@ -130,7 +130,10 @@ def execute_analytical_query(raw_sql: str, business_id: int) -> dict:
 
     elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
     formatted_rows = [
-        {col: (val.isoformat() if hasattr(val, "isoformat") else val) for col, val in zip(columns, row, strict=False)}
+        {
+            col: (val.isoformat() if hasattr(val, "isoformat") else val)
+            for col, val in zip(columns, row, strict=False)
+        }
         for row in rows
     ]
     return {

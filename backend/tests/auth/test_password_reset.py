@@ -5,7 +5,9 @@ from django.utils.http import urlsafe_base64_encode
 
 
 def test_password_reset_request_and_confirm(api_client, business_admin):
-    req = api_client.post("/api/v1/auth/password-reset/request/", {"email": business_admin.email}, format="json")
+    req = api_client.post(
+        "/api/v1/auth/password-reset/request/", {"email": business_admin.email}, format="json"
+    )
     assert req.status_code == 200
     assert len(mail.outbox) == 1
 

@@ -8,7 +8,16 @@ class SavedQuerySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SavedQuery
-        fields = ["id", "name", "description", "sql_text", "is_shared", "owner_email", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "name",
+            "description",
+            "sql_text",
+            "is_shared",
+            "owner_email",
+            "created_at",
+            "updated_at",
+        ]
         read_only_fields = ["id", "owner_email", "created_at", "updated_at"]
 
 
@@ -17,4 +26,13 @@ class QueryExecutionLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = QueryExecutionLog
-        fields = ["id", "user_email", "sql_text", "status", "row_count", "execution_time_ms", "error_message", "created_at"]
+        fields = [
+            "id",
+            "user_email",
+            "sql_text",
+            "status",
+            "row_count",
+            "execution_time_ms",
+            "error_message",
+            "created_at",
+        ]

@@ -143,18 +143,27 @@ class ProductViewSet(viewsets.ModelViewSet):
         )
         results = []
         for p in products:
-            agg = OrderItem.objects.filter(
-                product=p, order__business=request.user.business
-            ).exclude(order__status="cancelled").aggregate(
-                units_sold=Coalesce(Sum("quantity"), 0),
-                revenue=Coalesce(Sum("line_total"), Decimal("0.00")),
-                cost=Coalesce(
-                    Sum(ExpressionWrapper(F("quantity") * F("unit_cost"), output_field=DecimalField(max_digits=14, decimal_places=2))),
-                    Decimal("0.00"),
-                ),
+            agg = (
+                OrderItem.objects.filter(product=p, order__business=request.user.business)
+                .exclude(order__status="cancelled")
+                .aggregate(
+                    units_sold=Coalesce(Sum("quantity"), 0),
+                    revenue=Coalesce(Sum("line_total"), Decimal("0.00")),
+                    cost=Coalesce(
+                        Sum(
+                            ExpressionWrapper(
+                                F("quantity") * F("unit_cost"),
+                                output_field=DecimalField(max_digits=14, decimal_places=2),
+                            )
+                        ),
+                        Decimal("0.00"),
+                    ),
+                )
             )
             returned_units = (
-                Return.objects.filter(order_item__product=p, order_item__order__business=request.user.business)
+                Return.objects.filter(
+                    order_item__product=p, order_item__order__business=request.user.business
+                )
                 .aggregate(total=Coalesce(Sum("quantity"), 0))
                 .get("total", 0)
             )
@@ -263,7 +272,9 @@ class ProductPerformanceAnalyticsView(APIView):
                     "revenue": round(rev, 2),
                     "gross_profit": round(profit, 2),
                     "profit_margin_pct": round((profit / rev * 100) if rev > 0 else 0.0, 2),
-                    "revenue_contribution_pct": round((rev / total_revenue * 100) if total_revenue > 0 else 0.0, 2),
+                    "revenue_contribution_pct": round(
+                        (rev / total_revenue * 100) if total_revenue > 0 else 0.0, 2
+                    ),
                     "returned_units": ret_units,
                     "return_rate_pct": round((ret_units / units * 100) if units > 0 else 0.0, 2),
                 }

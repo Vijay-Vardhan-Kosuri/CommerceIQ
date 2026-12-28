@@ -28,7 +28,16 @@ from .models import Report, ReportSchedule
 class ReportScheduleSerializer(serializers.ModelSerializer):
     class Meta:
         model = ReportSchedule
-        fields = ["id", "report", "frequency", "export_format", "recipients_json", "is_active", "last_run_at", "created_at"]
+        fields = [
+            "id",
+            "report",
+            "frequency",
+            "export_format",
+            "recipients_json",
+            "is_active",
+            "last_run_at",
+            "created_at",
+        ]
         read_only_fields = ["id", "last_run_at", "created_at"]
 
 
@@ -60,7 +69,11 @@ def _build_report_rows(business, report_type: str, filters_json: dict) -> tuple[
             qs = qs.filter(region__iexact=filters_json["region"])
         rows = list(
             qs.values("region", "channel")
-            .annotate(orders=Count("id"), gross=Coalesce(Sum("gross_amount"), Decimal("0.00")), net=Coalesce(Sum("net_amount"), Decimal("0.00")))
+            .annotate(
+                orders=Count("id"),
+                gross=Coalesce(Sum("gross_amount"), Decimal("0.00")),
+                net=Coalesce(Sum("net_amount"), Decimal("0.00")),
+            )
             .order_by("-net")
         )
         return ["Region", "Channel", "Orders", "Gross Sales", "Net Sales"], [
@@ -70,7 +83,14 @@ def _build_report_rows(business, report_type: str, filters_json: dict) -> tuple[
     if report_type == "product":
         products = Product.objects.filter(business=business).select_related("category", "brand")[:200]
         return ["SKU", "Name", "Category", "Brand", "Unit Cost", "Unit Price"], [
-            [p.sku, p.name, p.category.name if p.category else "", p.brand.name if p.brand else "", float(p.unit_cost), float(p.unit_price)]
+            [
+                p.sku,
+                p.name,
+                p.category.name if p.category else "",
+                p.brand.name if p.brand else "",
+                float(p.unit_cost),
+                float(p.unit_price),
+            ]
             for p in products
         ]
 
@@ -83,7 +103,14 @@ def _build_report_rows(business, report_type: str, filters_json: dict) -> tuple[
     if report_type == "inventory":
         invs = Inventory.objects.filter(business=business).select_related("product")[:200]
         return ["SKU", "Product", "On Hand", "Reserved", "Available", "Reorder Point"], [
-            [i.product.sku, i.product.name, i.quantity_on_hand, i.quantity_reserved, i.available_quantity, i.product.reorder_point]
+            [
+                i.product.sku,
+                i.product.name,
+                i.quantity_on_hand,
+                i.quantity_reserved,
+                i.available_quantity,
+                i.product.reorder_point,
+            ]
             for i in invs
         ]
 
@@ -105,7 +132,11 @@ class ReportViewSet(viewsets.ModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
-        return Report.objects.filter(business=self.request.user.business).select_related("created_by").prefetch_related("schedules")
+        return (
+            Report.objects.filter(business=self.request.user.business)
+            .select_related("created_by")
+            .prefetch_related("schedules")
+        )
 
     def perform_create(self, serializer):
         business = self.request.user.business
@@ -189,7 +220,11 @@ class ReportViewSet(viewsets.ModelViewSet):
             pdf.setFont("Helvetica-Bold", 14)
             pdf.drawString(40, 750, f"E-Commerce Analytics Report: {report.name}")
             pdf.setFont("Helvetica", 10)
-            pdf.drawString(40, 732, f"Type: {report.report_type} | Generated: {report.created_at.strftime('%Y-%m-%d %H:%M')}")
+            pdf.drawString(
+                40,
+                732,
+                f"Type: {report.report_type} | Generated: {report.created_at.strftime('%Y-%m-%d %H:%M')}",
+            )
             y = 700
             pdf.setFont("Helvetica-Bold", 9)
             pdf.drawString(40, y, " | ".join(str(h) for h in headers))
@@ -207,4 +242,6 @@ class ReportViewSet(viewsets.ModelViewSet):
             response["Content-Disposition"] = f'attachment; filename="report_{report.id}.pdf"'
             return response
 
-        return Response({"detail": "Unsupported format. Use csv, xlsx, or pdf."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Unsupported format. Use csv, xlsx, or pdf."}, status=status.HTTP_400_BAD_REQUEST
+        )

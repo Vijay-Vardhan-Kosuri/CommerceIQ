@@ -32,7 +32,14 @@ class UserSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "is_email_verified", "last_login", "last_login_ip", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "is_email_verified",
+            "last_login",
+            "last_login_ip",
+            "created_at",
+            "updated_at",
+        ]
 
     def get_roles(self, obj: User) -> list[dict]:
         return [
@@ -53,7 +60,9 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     full_name = serializers.CharField(max_length=255)
     password = serializers.CharField(write_only=True, min_length=8)
-    business_name = serializers.CharField(max_length=255, required=False, default="Default Analytics Workspace")
+    business_name = serializers.CharField(
+        max_length=255, required=False, default="Default Analytics Workspace"
+    )
 
     def validate_email(self, value: str) -> str:
         email = value.lower().strip()
@@ -76,6 +85,7 @@ class RegisterSerializer(serializers.Serializer):
             is_active=True,
         )
         from apps.rbac.constants import seed_rbac_defaults
+
         roles = seed_rbac_defaults()
         default_role = roles.get("business-admin") or Role.objects.filter(slug="viewer").first()
         if default_role:
@@ -121,7 +131,15 @@ class UserCreateUpdateSerializer(serializers.ModelSerializer):
 class LoginHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = LoginHistory
-        fields = ["id", "email_attempted", "success", "ip_address", "user_agent", "failure_reason", "created_at"]
+        fields = [
+            "id",
+            "email_attempted",
+            "success",
+            "ip_address",
+            "user_agent",
+            "failure_reason",
+            "created_at",
+        ]
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

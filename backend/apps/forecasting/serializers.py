@@ -12,7 +12,16 @@ class ForecastResultSerializer(serializers.ModelSerializer):
 class ForecastingModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = ForecastingModel
-        fields = ["id", "name", "algorithm", "target_type", "version", "metrics_json", "is_active", "created_at"]
+        fields = [
+            "id",
+            "name",
+            "algorithm",
+            "target_type",
+            "version",
+            "metrics_json",
+            "is_active",
+            "created_at",
+        ]
 
 
 class ForecastingRunSerializer(serializers.ModelSerializer):

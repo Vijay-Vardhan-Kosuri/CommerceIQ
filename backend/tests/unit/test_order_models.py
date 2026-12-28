@@ -7,7 +7,9 @@ from apps.orders.models import Order
 
 
 def test_order_str_and_defaults(business):
-    cust = Customer.objects.create(business=business, email="o@test.local", full_name="O User", acquired_at=timezone.now())
+    cust = Customer.objects.create(
+        business=business, email="o@test.local", full_name="O User", acquired_at=timezone.now()
+    )
     order = Order.objects.create(
         business=business,
         order_number="ORD-999",

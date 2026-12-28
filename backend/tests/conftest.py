@@ -30,7 +30,9 @@ def other_business(db):
     return Business.objects.create(name="Other Commerce", slug="other-commerce", currency="EUR")
 
 
-def _make_user(email: str, business: Business, role_slug: str, rbac_roles: dict, is_super: bool = False) -> User:
+def _make_user(
+    email: str, business: Business, role_slug: str, rbac_roles: dict, is_super: bool = False
+) -> User:
     user = User.objects.create_user(
         email=email,
         password="TestPassword123!",
@@ -176,7 +178,9 @@ def seeded_data(business):
             unit_cost=prod.unit_cost,
             line_total=prod.unit_price,
         )
-        Payment.objects.create(order=order, method="card", status="captured", amount=prod.unit_price, paid_at=day)
+        Payment.objects.create(
+            order=order, method="card", status="captured", amount=prod.unit_price, paid_at=day
+        )
         if i == 0:
             Refund.objects.create(order=order, amount=Decimal("10.00"), reason="Partial", refunded_at=day)
             Return.objects.create(order_item=item, quantity=1, reason="Damaged", returned_at=day)

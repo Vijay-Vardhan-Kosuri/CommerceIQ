@@ -93,6 +93,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     def get_permission_codes(self) -> set[str]:
         if self.is_super_admin:
             from apps.rbac.models import Permission
+
             return set(Permission.objects.values_list("code", flat=True))
         return set(
             self.user_roles.values_list("role__permissions__code", flat=True).exclude(

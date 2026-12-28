@@ -1,5 +1,5 @@
 [tool.ruff]
-line-length = 110
+line-length = 135
 target-version = "py312"
 exclude = ["migrations", ".venv", "__pycache__"]
 

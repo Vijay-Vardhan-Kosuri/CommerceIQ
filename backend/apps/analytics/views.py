@@ -131,7 +131,9 @@ class ExecutiveDashboardView(APIView):
             }
             for r in OrderItem.objects.filter(order__in=orders)
             .values("product_id", "product__name", "product__sku")
-            .annotate(units=Coalesce(Sum("quantity"), 0), revenue=Coalesce(Sum("line_total"), Decimal("0.00")))
+            .annotate(
+                units=Coalesce(Sum("quantity"), 0), revenue=Coalesce(Sum("line_total"), Decimal("0.00"))
+            )
             .order_by("-revenue")[:8]
         ]
 
@@ -143,7 +145,9 @@ class ExecutiveDashboardView(APIView):
             }
             for r in OrderItem.objects.filter(order__in=orders)
             .values("product__category__name")
-            .annotate(units=Coalesce(Sum("quantity"), 0), revenue=Coalesce(Sum("line_total"), Decimal("0.00")))
+            .annotate(
+                units=Coalesce(Sum("quantity"), 0), revenue=Coalesce(Sum("line_total"), Decimal("0.00"))
+            )
             .order_by("-revenue")[:8]
         ]
 
@@ -210,7 +214,9 @@ class ExecutiveDashboardExportView(APIView):
         writer = csv.writer(response)
         writer.writerow(["Date", "Orders", "Net Revenue"])
         for row in orders:
-            writer.writerow([row["day"].isoformat() if row["day"] else "", row["orders"], str(row["revenue"])])
+            writer.writerow(
+                [row["day"].isoformat() if row["day"] else "", row["orders"], str(row["revenue"])]
+            )
         log_audit_event(
             business=business,
             actor=request.user,

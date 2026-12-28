@@ -290,7 +290,15 @@ class UserViewSet(viewsets.ModelViewSet):
     ordering_fields = ["created_at", "email", "full_name"]
 
     def get_permissions(self):
-        if self.action in ("create", "update", "partial_update", "destroy", "activate", "deactivate", "assign_roles"):
+        if self.action in (
+            "create",
+            "update",
+            "partial_update",
+            "destroy",
+            "activate",
+            "deactivate",
+            "assign_roles",
+        ):
             return [permissions.IsAuthenticated(), HasPermission("users:manage")()]
         return super().get_permissions()
 
@@ -330,7 +338,10 @@ class UserViewSet(viewsets.ModelViewSet):
         role_slugs = data.pop("role_slugs", ["viewer"])
         password = data.pop("password", None)
         if not password:
-            return Response({"password": ["Password is required when creating a user."]}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"password": ["Password is required when creating a user."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         target_business = request.user.business
         user = User.objects.create_user(
@@ -416,7 +427,9 @@ class UserViewSet(viewsets.ModelViewSet):
     def deactivate(self, request, pk=None):
         user = self.get_object()
         if user.id == request.user.id:
-            return Response({"detail": "Cannot deactivate your own account."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Cannot deactivate your own account."}, status=status.HTTP_400_BAD_REQUEST
+            )
         if user.is_super_admin and not request.user.is_super_admin:
             raise PermissionDenied("Cannot deactivate a Super Admin account.")
         user.is_active = False

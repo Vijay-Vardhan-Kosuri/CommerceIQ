@@ -79,7 +79,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Demo data already seeded. Skipping duplicate records."))
             return
 
-        rng = random.Random(42)
+        rng = random.Random(42)  # noqa: S311
         categories = {}
         for name in ["Electronics", "Home & Kitchen", "Apparel", "Fitness", "Accessories"]:
             categories[name], _ = ProductCategory.objects.get_or_create(
@@ -95,12 +95,23 @@ class Command(BaseCommand):
         suppliers = []
         for name, lead in [("Global Supply Co.", 5), ("Pacific Wholesale", 10), ("EuroDirect Logistics", 7)]:
             sup, _ = Supplier.objects.get_or_create(
-                business=business, name=name, defaults={"lead_time_days": lead, "contact_email": f"orders@{slugify(name)}.com"}
+                business=business,
+                name=name,
+                defaults={"lead_time_days": lead, "contact_email": f"orders@{slugify(name)}.com"},
             )
             suppliers.append(sup)
 
         catalog_specs = [
-            ("SKU-1001", "Wireless Noise-Canceling Headphones", "Electronics", "ApexTech", 85.00, 199.00, 25, 120),
+            (
+                "SKU-1001",
+                "Wireless Noise-Canceling Headphones",
+                "Electronics",
+                "ApexTech",
+                85.00,
+                199.00,
+                25,
+                120,
+            ),
             ("SKU-1002", "4K USB-C Docking Station", "Electronics", "ApexTech", 55.00, 149.00, 20, 45),
             ("SKU-1003", "Smart Espresso Maker", "Home & Kitchen", "NordicHome", 120.00, 289.00, 15, 18),
             ("SKU-1004", "Ceramic Pour-Over Kettle", "Home & Kitchen", "NordicHome", 24.00, 68.00, 20, 80),
@@ -210,7 +221,11 @@ class Command(BaseCommand):
                 for prod in chosen_products:
                     qty = rng.randint(1, 3)
                     line_gross = prod.unit_price * qty
-                    line_disc = (line_gross * Decimal("0.10")).quantize(Decimal("0.01")) if rng.random() < 0.2 else Decimal("0.00")
+                    line_disc = (
+                        (line_gross * Decimal("0.10")).quantize(Decimal("0.01"))
+                        if rng.random() < 0.2
+                        else Decimal("0.00")
+                    )
                     line_total = line_gross - line_disc
                     OrderItem.objects.create(
                         order=order,

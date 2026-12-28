@@ -13,7 +13,13 @@ def test_xlsx_product_import(auth_client):
     wb.save(buf)
     buf.seek(0)
 
-    f = SimpleUploadedFile("products.xlsx", buf.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    res = auth_client.post("/api/v1/imports/upload/", {"file": f, "entity_type": "products"}, format="multipart")
+    f = SimpleUploadedFile(
+        "products.xlsx",
+        buf.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    res = auth_client.post(
+        "/api/v1/imports/upload/", {"file": f, "entity_type": "products"}, format="multipart"
+    )
     assert res.status_code == 201
     assert res.data["imported_rows"] == 1
