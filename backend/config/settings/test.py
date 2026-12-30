@@ -12,6 +12,7 @@ if os.getenv("DATABASE_URL"):
     DATABASES["sql_workspace_ro"] = dj_database_url.parse(  # noqa: F405
         os.getenv("SQL_WORKSPACE_DATABASE_URL", os.environ["DATABASE_URL"])
     )
+    DATABASES["sql_workspace_ro"]["TEST"] = {"MIRROR": "default"}  # noqa: F405
 else:
     DATABASES = {
         "default": {

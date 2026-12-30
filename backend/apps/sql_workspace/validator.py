@@ -4,7 +4,7 @@ import re
 import time
 
 import sqlparse
-from django.db import connections
+from django.db import connections, transaction
 
 ALLOWED_TABLES = {
     "products",
@@ -115,18 +115,21 @@ def validate_read_only_sql(raw_sql: str) -> str:
 def execute_analytical_query(raw_sql: str, business_id: int) -> dict:
     safe_sql = validate_read_only_sql(raw_sql)
     conn = connections["sql_workspace_ro"]
-    # In-memory SQLite test databases are isolated per connection alias;
-    # fall back to default only for :memory: SQLite, never for PostgreSQL.
-    if conn.vendor == "sqlite" and "memory" in str(conn.settings_dict.get("NAME", "")):
+    # In tests (SQLite :memory: or PostgreSQL TEST.MIRROR="default"),
+    # route through the default test connection so uncommitted fixture rows are visible.
+    if (conn.vendor == "sqlite" and "memory" in str(conn.settings_dict.get("NAME", ""))) or (
+        conn.settings_dict.get("TEST", {}).get("MIRROR") == "default"
+    ):
         conn = connections["default"]
     start = time.perf_counter()
 
-    with conn.cursor() as cursor:
-        if conn.vendor == "postgresql":
-            cursor.execute("SET LOCAL statement_timeout = 5000;")
-        cursor.execute(safe_sql)
-        columns = [col[0] for col in (cursor.description or [])]
-        rows = cursor.fetchmany(MAX_ROWS)
+    with transaction.atomic(using=conn.alias):
+        with conn.cursor() as cursor:
+            if conn.vendor == "postgresql":
+                cursor.execute("SET LOCAL statement_timeout = 5000;")
+            cursor.execute(safe_sql)
+            columns = [col[0] for col in (cursor.description or [])]
+            rows = cursor.fetchmany(MAX_ROWS)
 
     elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
     formatted_rows = [
